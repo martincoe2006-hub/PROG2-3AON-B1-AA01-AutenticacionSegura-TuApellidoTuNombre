@@ -1,0 +1,176 @@
+
+@model List<AutenticacionSegura.ViewModels.AdminUserViewModel>
+
+@{
+    ViewData["Title"] = "Panel de Administración";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Panel de Administración</h2>
+
+    <p class="text-muted">
+        Desde aquí puedes gestionar los usuarios registrados en el sistema.
+    </p>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            Gestión de usuarios
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <p>No existen usuarios registrados.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Correo electrónico</th>
+                                <th>Rol actual</th>
+                                <th>Estado</th>
+                                <th>Cambiar rol</th>
+                                <th>Estado de cuenta</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var usuario in Model)
+                            {
+                                <tr>
+                                    <td>@usuario.Nombre</td>
+
+                                    <td>@usuario.Email</td>
+
+                                    <td>
+                                        @foreach (var rol in usuario.Roles)
+                                        {
+                                            <span class="badge bg-primary">
+                                                @rol
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (usuario.Activo)
+                                        {
+                                            <span class="badge bg-success">
+                                                Activo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Inactivo
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <form asp-controller="Admin"
+                                              asp-action="CambiarRol"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="userId"
+                                                   value="@usuario.Id" />
+
+                                            <select name="nuevoRol"
+                                                    class="form-select form-select-sm mb-2">
+
+                                                <option value="Cliente"
+                                                        selected="@(usuario.Roles.Contains("Cliente"))">
+                                                    Cliente
+                                                </option>
+
+                                                <option value="Administrador"
+                                                        selected="@(usuario.Roles.Contains("Administrador"))">
+                                                    Administrador
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-sm">
+                                                Actualizar rol
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <form asp-controller="Admin"
+                                              asp-action="CambiarEstado"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="userId"
+                                                   value="@usuario.Id" />
+
+                                            <input type="hidden"
+                                                   name="activo"
+                                                   value="@(!usuario.Activo ? "true" : "false")" />
+
+                                            @if (usuario.Activo)
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-danger btn-sm">
+                                                    Desactivar
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-success btn-sm">
+                                                    Activar
+                                                </button>
+                                            }
+
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Volver al inicio
+        </a>
+    </div>
+
+</div>
